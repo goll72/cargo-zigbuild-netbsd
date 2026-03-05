@@ -1758,7 +1758,7 @@ pub fn prepare_zig_linker(
             cc_args.push("-target".to_string());
             cc_args.push(format!("{arch}-wasi.0.1.0{abi_suffix}"));
         }
-        OperatingSystem::Freebsd => {
+        OperatingSystem::Freebsd | OperatingSystem::Netbsd => {
             let zig_arch = match arch.as_str() {
                 "i686" => {
                     let zig_version = Zig::zig_version()?;
@@ -1771,7 +1771,12 @@ pub fn prepare_zig_linker(
                 arch => arch,
             };
             cc_args.push("-target".to_string());
-            cc_args.push(format!("{zig_arch}-freebsd"));
+
+            match triple.operating_system {
+                OperatingSystem::Freebsd => cc_args.push(format!("{zig_arch}-freebsd")),
+                OperatingSystem::Netbsd => cc_args.push(format!("{zig_arch}-netbsd")),
+                _ => unreachable!(),
+            }
         }
         OperatingSystem::Unknown => {
             if triple.architecture == Architecture::Wasm32
